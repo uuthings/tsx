@@ -66,11 +66,19 @@ final class TooltipAnchorView: NSView {
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
         if let hoverArea { removeTrackingArea(hoverArea) }
-        let area = NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .inVisibleRect, .activeAlways], owner: self)
+        hoverArea = nil
+        // A SwiftUI scroll view can report a visible rect wider than one icon.
+        let rect = bounds.intersection(visibleRect)
+        guard !rect.isEmpty else { pointerInside = false; refreshPresentation(); return }
+        let area = NSTrackingArea(rect: rect, options: [.mouseEnteredAndExited, .activeAlways], owner: self)
         addTrackingArea(area); hoverArea = area
     }
 
     override func mouseEntered(with event: NSEvent) {
+        if let window = window as? ScreenshotResultPanel, !window.isKeyWindow {
+            let point = window.convertPoint(toScreen: event.locationInWindow)
+            guard NSWindow.windowNumber(at: point, belowWindowWithWindowNumber: 0) == window.windowNumber else { return }
+        }
         pointerInside = true
         hoverDismissed = false
         refreshPresentation()
@@ -82,23 +90,23 @@ final class TooltipAnchorView: NSView {
     }
 
     private func refreshPresentation(changed: Bool = false) {
-        // A late SwiftUI focus update or activeAlways hover event can arrive
-        // after another window opens. Ordering a child hint would also raise
-        // its parent, so background windows must never create one.
-        guard window?.isKeyWindow == true else { requested = false; dismiss(); return }
         let hovered = pointerInside && !hoverDismissed
-        let focused = keyboardFocused && !focusDismissed
-        if !hovered && !focused { requested = false; dismiss(); return }
+        let focused = keyboardFocused && !focusDismissed && window?.isKeyWindow == true
+        guard let window, window.attachedSheet == nil,
+              (window as? ScreenshotResultPanel)?.isTrackingMenu != true,
+              (hovered || focused),
+              window.isKeyWindow || (hovered && window is ScreenshotResultPanel)
+        else { requested = false; dismiss(); return }
         if !requested || changed { requested = true; dismiss(); show() }
     }
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
-        if window == nil { pointerInside = false; requested = false; dismiss() } else if requested { show() }
+        if window == nil { pointerInside = false; requested = false; dismiss() } else { refreshPresentation() }
     }
 
     private func show() {
-        guard panel == nil, requested, !text.isEmpty, let window, window.isVisible, window.isKeyWindow,
+        guard panel == nil, requested, !text.isEmpty, let window, window.isVisible,
               let screen = window.screen else { return }
         let font = NSFont.systemFont(ofSize: 11)
         let paragraph = NSMutableParagraphStyle(); paragraph.lineSpacing = 2
@@ -119,7 +127,9 @@ final class TooltipAnchorView: NSView {
         let frame = Self.placement(anchor: anchor, size: size, visibleFrame: screen.visibleFrame)
         let hint = NSPanel(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         hint.isReleasedWhenClosed = false; hint.isOpaque = false; hint.backgroundColor = .clear
-        hint.hasShadow = true; hint.ignoresMouseEvents = true; hint.hidesOnDeactivate = true
+        hint.hasShadow = true; hint.ignoresMouseEvents = true
+        hint.hidesOnDeactivate = window.isKeyWindow
+        hint.level = window.level
         hint.collectionBehavior = [.transient, .fullScreenAuxiliary]
         label.frame = NSRect(x: 10, y: 7, width: size.width - 20, height: size.height - 14)
         let body = NSView(frame: NSRect(origin: .zero, size: size))
@@ -127,17 +137,23 @@ final class TooltipAnchorView: NSView {
         body.layer?.backgroundColor = (dark ? NSColor(calibratedWhite: 0.95, alpha: 1) : NSColor(calibratedWhite: 0.15, alpha: 1)).cgColor
         body.addSubview(label); hint.contentView = body
         panel = hint
-        window.addChildWindow(hint, ordered: .above)
-        hint.orderFront(nil)
+        if window.isKeyWindow {
+            window.addChildWindow(hint, ordered: .above)
+            hint.orderFront(nil)
+        } else {
+            // The screenshot stays visible over other apps. Ordering a child
+            // hint would also raise its parent when the pointer crosses it.
+            hint.order(.above, relativeTo: window.windowNumber)
+        }
         monitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .keyDown, .scrollWheel]) { [weak self] event in
             let dismissesEscape = MainActor.assumeIsolated {
-                let wasVisible = self?.panel != nil
+                let wasVisible = self?.panel != nil && event.window === self?.window
                 self?.dismissForInteraction(isFocusTraversal: event.type == .keyDown && event.keyCode == 48)
                 return wasVisible && event.type == .keyDown && event.keyCode == 53
             }
             return dismissesEscape ? nil : event
         }
-        for name in [NSWindow.willCloseNotification, NSWindow.didResignKeyNotification, NSWindow.didMiniaturizeNotification, NSWindow.didMoveNotification, NSWindow.didResizeNotification] {
+        for name in [NSWindow.willCloseNotification, NSWindow.didResignKeyNotification, NSWindow.didMiniaturizeNotification, NSWindow.didMoveNotification, NSWindow.didResizeNotification, NSWindow.willBeginSheetNotification] {
             observers.append(NotificationCenter.default.addObserver(forName: name, object: window, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.dismissForInteraction() }
             })
@@ -145,6 +161,11 @@ final class TooltipAnchorView: NSView {
         observers.append(NotificationCenter.default.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.dismissForInteraction() }
         })
+        if window is ScreenshotResultPanel {
+            observers.append(NotificationCenter.default.addObserver(forName: ScreenshotMoreMenuPanel.didOpen, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.dismissForInteraction() }
+            })
+        }
     }
 
     static func placement(anchor: NSRect, size: NSSize, visibleFrame: NSRect) -> NSRect {

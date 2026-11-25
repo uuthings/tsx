@@ -18,20 +18,27 @@ extension View {
 /// Shared icon treatment: strong available actions, quiet disabled actions,
 /// and a small rounded square that never appears on a disabled control.
 struct TranslateXIconButtonStyle: ButtonStyle {
+    var overlaysEditorText = false
     @Environment(\.translateXTheme) private var theme
     @Environment(\.isEnabled) private var enabled
+    @Environment(\.isFocused) private var focused
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hovered = false
 
     func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
+        let emphasized = hovered || focused || configuration.isPressed || theme.increaseContrast || theme.reduceTransparency
         configuration.label
             .foregroundStyle(enabled ? theme.ink : theme.disabledInk)
             .background {
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                shape
                     .fill(theme.ink.opacity(enabled && (hovered || configuration.isPressed)
                                            ? (configuration.isPressed ? 0.12 : 0.06) : 0))
             }
-            .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .background { if overlaysEditorText { shape.fill(theme.card) } }
+            .overlay { if overlaysEditorText { shape.strokeBorder(theme.divider, lineWidth: 0.75).allowsHitTesting(false) } }
+            .opacity(overlaysEditorText && !emphasized ? 0.35 : 1)
+            .contentShape(shape)
             .onHover { hovered = $0 }
             .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: hovered && enabled)
             .translateXControlCursor()

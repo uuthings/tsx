@@ -339,7 +339,7 @@ final class ScreenshotOverlayController: NSObject {
 }
 
 @MainActor
-private final class ScreenshotResultPanel: NSPanel {
+final class ScreenshotResultPanel: NSPanel {
     var onClose: (() -> Void)?
     var onEscape: (() -> Void)?
     var isTrackingMenu = false

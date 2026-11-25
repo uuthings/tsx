@@ -498,6 +498,50 @@ final class ScreenshotOverlayTests: XCTestCase {
         try XCTUnwrap(NSApp.windows.first { $0.identifier?.rawValue == "translatex.screenshotResult" && $0.isVisible })
     }
 
+    func testSaveIconShowsAppTooltipWhileAnotherWindowKeepsFocus() async throws {
+        let windows = try isolatedWindows()
+        defer { windows.shutdown() }
+        let overlay = ScreenshotOverlayController(windows: windows, model: try await completedModel())
+        defer { overlay.dismiss(restoreFocus: false) }
+        let screen = try XCTUnwrap(NSScreen.main).visibleFrame
+        overlay.present(source: nil, selection: CGRect(x: screen.midX - 150, y: screen.midY, width: 300, height: 140))
+        let panel = try screenshotPanel()
+        let host = try XCTUnwrap(panel.contentView)
+        try await Task.sleep(for: .milliseconds(150))
+        host.layoutSubtreeIfNeeded()
+        func descendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(descendants) }
+        let views = descendants(host)
+        let save = try XCTUnwrap(views.compactMap { $0 as? ScreenshotActionMenuControl }.first { $0.savesImage })
+        let point = save.convert(NSPoint(x: save.bounds.midX, y: save.bounds.midY), to: nil)
+        let hoveredAnchors = views.compactMap { $0 as? TooltipAnchorView }.filter { anchor in
+            anchor.updateTrackingAreas()
+            return anchor.trackingAreas.contains { anchor.convert($0.rect, to: nil).contains(point) }
+        }
+        XCTAssertEqual(hoveredAnchors.count, 1, "Each icon must own only its visible hover area.")
+        let anchor = try XCTUnwrap(hoveredAnchors.first)
+        XCTAssertNil(save.toolTip, "The icon should show only the TSX tooltip.")
+        let other = QuickPanel(contentRect: NSRect(x: screen.minX + 10, y: screen.minY + 10, width: 80, height: 60),
+                               styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        other.isReleasedWhenClosed = false
+        other.makeKeyAndOrderFront(nil)
+        defer { other.close() }
+        XCTAssertTrue(other.isKeyWindow)
+        let entered = try XCTUnwrap(NSEvent.enterExitEvent(with: .mouseEntered, location: point, modifierFlags: [],
+            timestamp: 0, windowNumber: panel.windowNumber, context: nil, eventNumber: 0, trackingNumber: 0, userData: nil))
+        XCTAssertEqual(NSWindow.windowNumber(at: panel.convertPoint(toScreen: entered.locationInWindow), belowWindowWithWindowNumber: 0), panel.windowNumber,
+                       "The toolbar must be exposed at the hover location.")
+        anchor.mouseEntered(with: entered)
+        let hint = try XCTUnwrap(NSApp.windows.first {
+            $0.isVisible && ($0.contentView?.subviews.first as? NSTextField)?.stringValue == L10n.string("Save image")
+        })
+        XCTAssertNil(hint.parent)
+        XCTAssertEqual(hint.level, panel.level)
+        XCTAssertTrue(hint.ignoresMouseEvents)
+        XCTAssertTrue(other.isKeyWindow)
+        anchor.mouseExited(with: entered)
+        XCTAssertFalse(hint.isVisible)
+    }
+
     private func visibleMainWindow() throws -> NSWindow {
         try XCTUnwrap(NSApp.windows.first { $0.identifier?.rawValue == "translatex.main" && $0.isVisible })
     }

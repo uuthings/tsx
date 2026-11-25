@@ -81,7 +81,6 @@ struct ScreenshotActionMenu: NSViewRepresentable {
         control.hoverCursor = theme.hoverCursor
         control.isEnabled = context.environment.isEnabled
         control.setAccessibilityLabel(L10n.string(title))
-        control.toolTip = L10n.string(title)
         control.configure(items)
     }
     static func dismantleNSView(_ control: ScreenshotActionMenuControl, coordinator: ()) { control.dismissMoreMenu() }

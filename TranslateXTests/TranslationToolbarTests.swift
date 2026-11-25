@@ -5,6 +5,25 @@ import XCTest
 
 @MainActor
 final class TranslationToolbarTests: XCTestCase {
+    func testIdleSwapButtonShowsContentThroughItsBackground() throws {
+        func renderedBackground(_ theme: TranslateXTheme) throws -> CGFloat {
+            let button = Button {} label: {
+                Image(systemName: "arrow.left.arrow.right").frame(width: 28, height: 28)
+            }
+            .buttonStyle(TranslateXIconButtonStyle(overlaysEditorText: true))
+            .environment(\.translateXTheme, theme)
+            .background(Color.black)
+            let image = try XCTUnwrap(ImageRenderer(content: button).cgImage)
+            let color = try XCTUnwrap(NSBitmapImageRep(cgImage: image).colorAt(x: 4, y: 14)?.usingColorSpace(.sRGB))
+            return color.redComponent
+        }
+        let idle = try renderedBackground(TranslateXTheme())
+        XCTAssertGreaterThan(idle, 0.1)
+        XCTAssertLessThan(idle, 0.8)
+        XCTAssertGreaterThan(try renderedBackground(TranslateXTheme(reduceTransparency: true)), 0.95)
+        XCTAssertGreaterThan(try renderedBackground(TranslateXTheme(increaseContrast: true)), 0.95)
+    }
+
     func testServiceMenuHasOneCheckmarkAndManagementIsIndependentOfSelection() throws {
         _ = NSApplication.shared
         let control = TranslationServiceMenuControl()

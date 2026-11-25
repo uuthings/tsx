@@ -33,9 +33,7 @@ struct TranslationWorkspace: View {
                     .font(.system(size: 11))
                     .frame(width: compact ? 26 : 28, height: compact ? 26 : 28)
             }
-            .buttonStyle(TranslateXIconButtonStyle())
-            .background(theme.card, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(theme.divider, lineWidth: 0.75).allowsHitTesting(false))
+            .buttonStyle(TranslateXIconButtonStyle(overlaysEditorText: true))
             .translateXTooltip(L10n.string("Swap both sides")).accessibilityLabel("Swap languages")
             .disabled(!model.canSwapLanguages)
             .serviceDesignMetric("\(metricPrefix).swap")

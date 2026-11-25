@@ -205,11 +205,11 @@ struct ScreenshotOverlayView: View {
     }
 
     private var saveMenu: some View {
-        ScreenshotActionMenu(title: "Save", savesImage: true, usesToolbarIcons: true, items: [
+        ScreenshotActionMenu(title: "Save image", savesImage: true, usesToolbarIcons: true, items: [
             ScreenshotMenuItem(title: "Save translated image", enabled: hasTranslation) { onSave(.translatedImage) },
             ScreenshotMenuItem(title: "Save original image") { onSave(.originalImage) }
         ])
-        .translateXTooltip(L10n.string("Save"))
+        .translateXTooltip(L10n.string("Save image"))
         .accessibilityIdentifier("screenshotOverlay.save")
     }
 
