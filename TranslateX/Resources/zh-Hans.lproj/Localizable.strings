@@ -826,7 +826,7 @@
 "At launch, check, download and install updates, then restart." = "启动时检查、下载并安装更新，完成后自动重启。";
 "Check at launch. You choose when to install." = "启动时检查新版本，由你选择何时安装。";
 "Online updates are disabled in this development build." = "此开发版本已停用在线更新。";
-"Free and open source · MIT License" = "免费开源 · MIT 许可证";
+"Free and open source · Apache License 2.0" = "免费开源 · Apache 许可证 2.0";
 "Official website" = "官方网站";
 "Release notes" = "更新日志";
 "Recent updates" = "近期更新";

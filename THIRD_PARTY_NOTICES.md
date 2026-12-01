@@ -1,6 +1,8 @@
 # 第三方组件与标识 / Third-party components and marks
 
-TSX 的 [MIT 许可证](LICENSE)不替代第三方组件的许可证、版权与商标声明。
+TSX · Copyright (c) 2026 TheoYuuu
+
+本版本的 TSX 自有代码采用 [Apache License 2.0](LICENSE)。以下第三方组件保留各自的许可证、版权与商标声明。
 
 - **应用内更新**：使用 [Sparkle 2.10.0](https://github.com/sparkle-project/Sparkle/tree/2.10.0)，采用其原有[许可及第三方声明](https://github.com/sparkle-project/Sparkle/blob/2.10.0/LICENSE)。Swift Package Manager 校验框架归档摘要，正式安装包另包含 `Sparkle-LICENSE.txt`；更新签名私钥仅保存在维护者钥匙串，不随源码或安装包分发。
 

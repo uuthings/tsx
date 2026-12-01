@@ -1,6 +1,6 @@
 # 分发与系统边界
 
-TSX 是免费、MIT 开源的 macOS 应用。源码位于 [GitHub](https://github.com/uuthings/tsx)，`updates.uuthings.com` 提供签名更新清单与安装包，GitHub Releases 提供下载镜像；官网提供产品信息和下载入口。当前仅实现直接分发；商店渠道尚未实现或验收。
+TSX 是免费开源的 macOS 应用。当前开发源码采用 [Apache License 2.0](../LICENSE)，从 v1.3.12 之后的首个正式版本开始随包分发。v1.3.12 及此前的版本继续适用其随附的 MIT 许可证。源码位于 [GitHub](https://github.com/uuthings/tsx)，`updates.uuthings.com` 提供签名更新清单与安装包，GitHub Releases 提供下载镜像；官网提供产品信息和下载入口。当前仅实现直接分发；商店渠道尚未实现或验收。
 
 ## 构建渠道
 

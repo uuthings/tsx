@@ -46,7 +46,7 @@ Choose Check for Updates in the app menu or Settings → About. Choose Manual On
 
 Use [Issues](https://github.com/uuthings/tsx/issues/new/choose) for bug reports and feature suggestions in Chinese or English. Search existing reports first and use examples without private information.
 
-Official TSX releases will remain free of charge, with no paid features or subscription. Third-party services you configure may charge separately. The project is licensed under the [MIT License](LICENSE); third-party components retain their own licenses and notices.
+Official TSX releases will remain free of charge, with no paid features or subscription. Third-party services you configure may charge separately. The current development source is licensed under the [Apache License 2.0](LICENSE). This license applies to TSX's own code in releases after v1.3.12. Releases through v1.3.12 retain their [MIT License](https://github.com/uuthings/tsx/blob/v1.3.12/LICENSE). Third-party components retain their own licenses and notices.
 
 ## Development
 
@@ -56,6 +56,6 @@ TSX uses Swift 6, AppKit, and SwiftUI, with a Rust component for optional accoun
 
 ## Source and feedback
 
-This repository contains buildable MIT-licensed source and retains subsequent public change history. The initial source snapshot matches the application code and build inputs of the existing release; repository preparation did not rebuild or replace its installer.
+This repository contains buildable TSX source and retains subsequent public change history. The initial source snapshot matches the application code and build inputs of the existing release; repository preparation did not rebuild or replace its installer.
 
 Issues for bug reports and suggestions are welcome. Pull requests are disabled; changes to this repository are made by maintainers. Use constructed examples and exclude real accounts, private screenshots, local paths, and credentials. See the [public repository policy](Docs/PUBLIC_REPOSITORY.md).

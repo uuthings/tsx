@@ -826,7 +826,7 @@
 "At launch, check, download and install updates, then restart." = "At launch, check, download and install updates, then restart.";
 "Check at launch. You choose when to install." = "Check at launch. You choose when to install.";
 "Online updates are disabled in this development build." = "Online updates are disabled in this development build.";
-"Free and open source · MIT License" = "Free and open source · MIT License";
+"Free and open source · Apache License 2.0" = "Free and open source · Apache License 2.0";
 "Official website" = "Official website";
 "Release notes" = "Release notes";
 "Recent updates" = "Recent updates";

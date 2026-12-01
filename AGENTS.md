@@ -17,7 +17,7 @@
 
 ## 产品与架构
 
-- TSX 是免费、MIT 开源的 macOS 原生应用。Apple 本地翻译默认；外部 API、兼容接口、本地模型和实验性账号服务由用户主动配置。
+- TSX 是免费的 macOS 原生应用。自有源码采用 Apache License 2.0，正式版本的许可分界见 [README](README.md)。Apple 本地翻译默认；外部 API、兼容接口、本地模型和实验性账号服务由用户主动配置。
 - 名称固定为：产品 **TSX**，工程／Scheme／Swift 模块／源码目录 `TranslateX`，测试 `TranslateXTests`，GitHub 仓库 `uuthings/tsx`。后续不随意改名；已发布 Bundle ID、旧偏好域、Keychain、账号目录和 helper 签名身份按分发文档保留，不用全局替换消除兼容标识。
 - 不引入应用自有账号、后台内容采集、订阅、付费解锁或云同步。
 - Swift 6、AppKit 与 SwiftUI 共用一套业务和界面。AppKit 集中管理窗口，SwiftUI 负责内容；系统服务不放入 View。

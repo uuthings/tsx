@@ -57,7 +57,7 @@ struct AboutSettingsView: View {
                 .padding(.horizontal, 18).padding(.vertical, 13).frame(minHeight: 62)
                 .background(p.panel, in: RoundedRectangle(cornerRadius: 12))
                 .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(p.line) }
-                Text(L10n.string("Free and open source · MIT License"))
+                Text(L10n.string("Free and open source · Apache License 2.0"))
                     .font(.system(size: 11)).foregroundStyle(p.muted)
             }
             .padding(.horizontal, 24).padding(.top, 20).padding(.bottom, 24)
